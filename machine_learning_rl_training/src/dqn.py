@@ -9,15 +9,15 @@ from machine_learning.src.q_network import QNetwork
 
 
 class ReplayBuffer:
-    def __init__(self, capacity, observation_size):
-        self.observations = np.empty((capacity, observation_size), dtype=np.float32)
-        self.next_observations = np.empty_like(self.observations)
-        self.actions = np.empty(capacity, dtype=np.int64)
-        self.rewards = np.empty(capacity, dtype=np.float32)
-        self.discounts = np.empty(capacity, dtype=np.float32)
-        self.capacity = capacity
-        self.size = 0
-        self.index = 0
+    def __init__(self, capacity, observation_size): # initialise le buffer avec sa capacité maximale et la taille d'une observation
+        self.observations = np.empty((capacity, observation_size), dtype=np.float32) # tableau pour les observations S_t
+        self.next_observations = np.empty_like(self.observations) # tableau pour les observations suivantes S_t+1
+        self.actions = np.empty(capacity, dtype=np.int64) # une case par expérience pour l'action A_t
+        self.rewards = np.empty(capacity, dtype=np.float32) # une case par expérience pour la récompense R_t+1
+        self.discounts = np.empty(capacity, dtype=np.float32) # une case par expérience pour le facteur d’actualisation associé.
+        self.capacity = capacity 
+        self.size = 0 # aucune expérience n’a encore été ajoutée
+        self.index = 0 # prochaine position où écrire ; quand le tampon est plein, cette position revient au début pour remplacer les anciennes expériences.
 
     def add(self, observation, action, reward, discount, next_observation):
         i = self.index
@@ -31,11 +31,10 @@ class ReplayBuffer:
 
     def sample(self, batch_size):
         indices = np.random.randint(self.size, size=batch_size)
-        return tuple(torch.from_numpy(array[indices]) for array in (
-            self.observations, self.actions, self.rewards, self.discounts, self.next_observations))
+        return tuple(torch.from_numpy(array[indices]) for array in (self.observations, self.actions, self.rewards, self.discounts, self.next_observations))
 
 
-def update_network(network, target, optimizer, replay, batch_size):
+def update_network(network, target, optimizer, replay, batch_size): # une mise à jour du Q network 
     observations, actions, rewards, discounts, next_observations = replay.sample(batch_size)
     with torch.no_grad():
         expected = rewards + discounts * target(next_observations).max(dim=1).values
@@ -55,34 +54,34 @@ def choose_actions(network, observations, temperature=None):
         return torch.distributions.Categorical(logits=q_values / temperature).sample().numpy()
 
 
-def compute_average_return(env, network, num_episodes):
+def compute_average_return(env, network, num_episodes): # évalue le retour moyen du network sur plusieurs courses
     returns = []
     for _ in range(num_episodes):
-        step = env.reset()
-        episode_return = 0.0
+        step = env.reset() # démarre une nouvelle course et récupère son observation initiale.
+        episode_return = 0.0 
         while not np.any(step.is_last()):
-            step = env.step(choose_actions(network, step.observation))
-            episode_return += np.mean(step.reward)
+            step = env.step(choose_actions(network, step.observation)) # choisit l’action avec le réseau, puis l’applique à l’environnement pour avancer la course.
+            episode_return += np.mean(step.reward) # ajoute la récompense du pas au retour total, en faisant la moyenne des récompenses si plusieurs pilotes sont évalués simultanément.
         returns.append(episode_return)
-    return float(np.mean(returns))
+    return float(np.mean(returns)) # renvoie la moyenne des retours obtenus sur toutes les courses.
 
 
-def train(train_env, eval_env, *, num_iterations, replay_buffer_max_length, initial_collect_steps,
+def train(train_env, eval_env, num_iterations, replay_buffer_max_length, initial_collect_steps,
           collect_steps_per_iteration, fc_layer_params, batch_size, learning_rate, gamma,
           n_step_update, target_update_period, eval_interval, num_eval_episodes, log_interval):
     if n_step_update < 1 or target_update_period < 1:
         raise ValueError('n_step_update and target_update_period must be positive.')
     step = train_env.reset()
     observation_size = step.observation.shape[-1]
-    no_actions = int(train_env.action_spec().maximum) + 1
+    no_actions = int(train_env.action_spec().maximum) + 1 # nombres d'actions maximum pour tous les états
     network = QNetwork(observation_size, no_actions, fc_layer_params)
     target = deepcopy(network).eval()
     optimizer = torch.optim.Adam(network.parameters(), lr=learning_rate, eps=1e-7)
     no_drivers = 1 if step.observation.ndim == 1 else step.observation.shape[0]
     replay = ReplayBuffer(replay_buffer_max_length * no_drivers, observation_size)
-    pending = [deque() for _ in range(no_drivers)]
+    pending = [deque() for _ in range(no_drivers)] # garder temporairement les transitions en attente, le temps d’avoir assez de pas pour construire les expériences à n_step_update pas
 
-    def collect(random_actions=False, temperature=1.0):
+    def collect(random_actions=False, temperature=1.0): # fait jouer l’agent dans le simulateur et enregistre ce qu’il apprend de chaque pas -> remplit le replay buffer
         nonlocal step
         if np.any(step.is_last()):
             step = train_env.reset()

@@ -20,17 +20,17 @@ mcs_pars_file = "pars_mcs.ini"  # parameter file for Monte Carlo parameters
 
 # hyperparameters
 num_iterations = 250_000
-replay_buffer_max_length = 200_000
-initial_collect_steps = 200
-collect_steps_per_iteration = 1
+replay_buffer_max_length = 200_000 # capacité du replay buffer : il stocke les expériences passées de l'agent pour qu'il puisse les réutiliser aléatoirement pendant l'apprentissage, ce qui réduit la dépendance entre expériences successives et stabilise l'entraînement.
+initial_collect_steps = 200 # nombre d'actions effectuées pour remplir le replay buffer avant que le DQN commence à apprendre.
+collect_steps_per_iteration = 1 # indique combien de nouvelles intéractions avec l'environnement, donc combien de transitions ajoutées au replay buffer, sont collectées à chaque itération d'apprentissage.
 
 fc_layer_params = (64, 64,)
 batch_size = 64
 learning_rate = 1e-3
 gamma = 1.0  # discount rate
-n_step_update = 1
-target_update_period = 1
-dueling_q_net = False
+n_step_update = 1 # signifie que le DQN calcule sa target à partir de la reward de n_step_update transitions, cumulant les rewards de plusieurs pas futurs.
+target_update_period = 1 # nombre d'itérations entre deux copies des poids du network principal vers le target network, utilisé pour calculer les targets du DQN. 
+dueling_q_net = False # activer le dueling
 
 # training options
 log_interval = 100_000
@@ -50,21 +50,25 @@ def main():
         print('WARNING: Final-position evaluation is not implemented for multi-agent training.')
 
     race_pars_file = 'pars_%s.ini' % race
-    pars_in = racesim.src.import_pars.import_pars(
-        use_print=False, use_vse=False, race_pars_file=race_pars_file, mcs_pars_file=mcs_pars_file)[0]
+    pars_in = racesim.src.import_pars.import_pars(use_print=False, 
+                                                  use_vse=False, 
+                                                  race_pars_file=race_pars_file, # fichier de paramètres de la course à charger
+                                                  mcs_pars_file=mcs_pars_file)[0] # fichier des paramètres Monte-Carlo, ceux des événements aléatoires
     for driver in pars_in['driver_pars'].values():
         if any(strategy[1] in ['I', 'W'] for strategy in driver['strategy_info']):
             raise RuntimeError('Cannot train for a (partly) wet race: %s' % race)
 
-    env_kwargs = dict(race_pars_file=race_pars_file, mcs_pars_file=mcs_pars_file,
-                      use_prob_infl=True, create_rand_events=True)
+    env_kwargs = dict(race_pars_file=race_pars_file, 
+                      mcs_pars_file=mcs_pars_file, 
+                      use_prob_infl=True, # active la prise en compte des influences probabilistes pendant la simulation
+                      create_rand_events=True) # autorise la génération aléatoire d'événements (SC, VSC, FCY)
     if vse_others == 'multi_agent':
         environment_class = machine_learning_rl_training.src.rl_environment_multi_agent.RaceSimulation
     else:
         environment_class = machine_learning_rl_training.src.rl_environment_single_agent.RaceSimulation
         env_kwargs.update(vse_type=vse_others, controlled_driver=controlled_driver)
-    train_env = environment_class(**env_kwargs)
-    eval_env = environment_class(**env_kwargs)
+    train_env = environment_class(**env_kwargs) # environnement de course utilisé pour générer les expériences d'entraînement
+    eval_env = environment_class(**env_kwargs) # environnement pour évaluer périodiquement la politique apprise, sans l'utiliser pour entraîner le réseau
     print('INFO: Training PyTorch DQN on %s against %s.' % (race, vse_others))
     network, eval_steps, eval_returns, losses = train(
         train_env, eval_env, num_iterations=num_iterations,
@@ -74,8 +78,7 @@ def main():
         n_step_update=n_step_update, target_update_period=target_update_period,
         eval_interval=eval_interval, num_eval_episodes=num_eval_episodes, log_interval=log_interval)
 
-    output_path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                               'machine_learning_rl_training', 'output')
+    output_path = os.path.join(os.path.dirname(os.path.abspath(__file__)),'machine_learning_rl_training', 'output')
     os.makedirs(output_path, exist_ok=True)
     preprocessor_path = os.path.join(output_path, 'preprocessor_reinforcement_%s.pkl' % race)
     model_path = os.path.join(output_path, 'nn_reinforcement_%s.pt' % race)
