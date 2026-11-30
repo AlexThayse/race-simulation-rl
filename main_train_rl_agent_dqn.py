@@ -7,7 +7,7 @@ from machine_learning.src.q_network import save_q_network
 import matplotlib.pyplot as plt
 import racesim
 import machine_learning_rl_training
-from machine_learning_rl_training.src.dqn import train
+from machine_learning_rl_training.src.dqn import DQN
 
 
 # environment parameters
@@ -70,7 +70,8 @@ def main():
     train_env = environment_class(**env_kwargs) # environnement de course utilisé pour générer les expériences d'entraînement
     eval_env = environment_class(**env_kwargs) # environnement pour évaluer périodiquement la politique apprise, sans l'utiliser pour entraîner le réseau
     print('INFO: Training PyTorch DQN on %s against %s.' % (race, vse_others))
-    network, eval_steps, eval_returns, losses = train(
+    agent=DQN()
+    network, eval_steps, eval_returns, losses = agent.train(
         train_env, eval_env, num_iterations=num_iterations,
         replay_buffer_max_length=replay_buffer_max_length, initial_collect_steps=initial_collect_steps,
         collect_steps_per_iteration=collect_steps_per_iteration, fc_layer_params=fc_layer_params,
