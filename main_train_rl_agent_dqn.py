@@ -19,7 +19,7 @@ vse_others = "supervised"
 mcs_pars_file = "pars_mcs.ini"  # parameter file for Monte Carlo parameters
 
 # hyperparameters
-num_iterations = 250_000
+num_iterations = 2_000
 replay_buffer_max_length = 200_000 # capacité du replay buffer : il stocke les expériences passées de l'agent pour qu'il puisse les réutiliser aléatoirement pendant l'apprentissage, ce qui réduit la dépendance entre expériences successives et stabilise l'entraînement.
 initial_collect_steps = 200 # nombre d'actions effectuées pour remplir le replay buffer avant que le DQN commence à apprendre.
 collect_steps_per_iteration = 1 # indique combien de nouvelles intéractions avec l'environnement, donc combien de transitions ajoutées au replay buffer, sont collectées à chaque itération d'apprentissage.
@@ -33,13 +33,13 @@ target_update_period = 1 # nombre d'itérations entre deux copies des poids du n
 dueling_q_net = False # activer le dueling
 
 # training options
-log_interval = 100_000
-eval_interval = 50_000
-num_eval_episodes = 100
+log_interval = 500
+eval_interval = 500
+num_eval_episodes = 20
 
 # postprocessing (currently not implemented for multi-agent environment)
 calculate_final_positions = True  # activate or deactivate evaluation after training
-num_races_postproc = 10_000
+num_races_postproc = 500
 # VSE type for other drivers: 'basestrategy', 'realstrategy', 'supervised', 'reinforcement' (if already available)
 vse_others_postproc = "supervised"
 

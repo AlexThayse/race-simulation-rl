@@ -24,7 +24,9 @@ from machine_learning.src.model_inference import ModelInterpreter
 def print_returns_positions(py_env: RaceSimulation,
                             num_races: int,
                             model_path: str,
-                            vse_others: str = None):
+                            vse_others: str = None,
+                            recurrent: bool = False,
+                            plot_path: str = "postproc_results.png"):
     """
     Calculate returns and final positions with a PyTorch or TFLite q-network over num_races episodes
     and distinguishes the returns and positions of races with FCY phases and races without FCY phases.
@@ -38,10 +40,15 @@ def print_returns_positions(py_env: RaceSimulation,
         vse_others = py_env.vse_type
 
     # initialize q-network
-    q_net_lite = {"interpreter": ModelInterpreter(model_path=model_path)}
-    q_net_lite["interpreter"].allocate_tensors()
-    q_net_lite["input_index"] = q_net_lite["interpreter"].get_input_details()[0]['index']
-    q_net_lite["output_index"] = q_net_lite["interpreter"].get_output_details()[0]['index']
+    if recurrent:
+        import torch
+        from machine_learning_rl_training.src.drqn import load_recurrent_q_network
+        recurrent_net = load_recurrent_q_network(model_path)
+    else:
+        q_net_lite = {"interpreter": ModelInterpreter(model_path=model_path)}
+        q_net_lite["interpreter"].allocate_tensors()
+        q_net_lite["input_index"] = q_net_lite["interpreter"].get_input_details()[0]['index']
+        q_net_lite["output_index"] = q_net_lite["interpreter"].get_output_details()[0]['index']
 
     fcy_returns = []
     nofcy_returns = []
@@ -58,17 +65,25 @@ def print_returns_positions(py_env: RaceSimulation,
     for i in range(num_races):
         time_step = py_env.reset()
         episode_return = 0.0
+        hidden = None
 
         while not time_step.is_last():
-            # set NN input
-            q_net_lite["interpreter"].set_tensor(
-                q_net_lite["input_index"], np.expand_dims(time_step.observation, axis=0))
+            if recurrent:
+                with torch.inference_mode():
+                    q_values, hidden = recurrent_net(
+                        torch.as_tensor(time_step.observation, dtype=torch.float32), hidden
+                    )
+                    action_q = int(q_values.argmax(dim=-1).item())
+            else:
+                # set NN input
+                q_net_lite["interpreter"].set_tensor(
+                    q_net_lite["input_index"], np.expand_dims(time_step.observation, axis=0))
 
-            # invoke NN
-            q_net_lite["interpreter"].invoke()
+                # invoke NN
+                q_net_lite["interpreter"].invoke()
 
-            # fetch NN output
-            action_q = q_net_lite["interpreter"].get_tensor(q_net_lite["output_index"])[0].argmax()
+                # fetch NN output
+                action_q = q_net_lite["interpreter"].get_tensor(q_net_lite["output_index"])[0].argmax()
 
             time_step = py_env.step(action_q)
             episode_return += time_step.reward
@@ -117,5 +132,5 @@ def print_returns_positions(py_env: RaceSimulation,
     axes[2].set_title("Time per race")
     axes[2].set_xlabel("Time (s)")
     fig.tight_layout()
-    fig.savefig("postproc_results.png", dpi=150)
+    fig.savefig(plot_path, dpi=150)
     plt.close(fig)
