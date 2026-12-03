@@ -18,7 +18,38 @@ from machine_learning_rl_training.src.rl_environment_single_agent import RaceSim
 import helper_funcs.src.progressbar
 import numpy as np
 import matplotlib.pyplot as plt
+from scipy.stats import gaussian_kde
 from machine_learning.src.model_inference import ModelInterpreter
+
+
+def _plot_smooth_density(ax, values, x_bounds=None, color="tab:blue"):
+    """Plot a smooth Gaussian KDE curve with a translucent fill under the curve."""
+    data = np.asarray(values, dtype=float)
+    if data.size == 0:
+        return
+
+    data_min = float(np.min(data))
+    data_max = float(np.max(data))
+    if np.isclose(data_min, data_max):
+        ax.axvline(data_min, color=color, linewidth=1.8)
+        if x_bounds is not None:
+            ax.set_xlim(*x_bounds)
+        ax.set_ylim(bottom=0.0)
+        return
+
+    if x_bounds is None:
+        pad = 0.05 * (data_max - data_min)
+        x_low, x_high = data_min - pad, data_max + pad
+    else:
+        x_low, x_high = x_bounds
+
+    x_grid = np.linspace(x_low, x_high, 400)
+    density = gaussian_kde(data)(x_grid)
+
+    ax.plot(x_grid, density, color=color, linewidth=1.5)
+    ax.fill_between(x_grid, density, color=color, alpha=0.25)
+    ax.set_xlim(x_low, x_high)
+    ax.set_ylim(bottom=0.0)
 
 
 def print_returns_positions(py_env: RaceSimulation,
@@ -119,18 +150,23 @@ def print_returns_positions(py_env: RaceSimulation,
 
     fig, axes = plt.subplots(1, 3, figsize=(15, 4))
 
-    axes[0].hist(all_returns, bins=30)
+    _plot_smooth_density(axes[0], all_returns)
     axes[0].set_title("Returns per race")
     axes[0].set_xlabel("Return")
-    axes[0].set_ylabel("Number of races")
+    axes[0].set_ylabel("Density")
 
-    axes[1].hist(all_positions, bins=range(1, py_env.race.no_drivers + 2))
+    no_drivers = py_env.race.no_drivers
+    _plot_smooth_density(axes[1], all_positions, x_bounds=(1, no_drivers))
     axes[1].set_title("Positions finales")
-    axes[1].set_xlabel("Position")
+    axes[1].set_xlabel("Finishing Position")
+    axes[1].set_ylabel("Density")
+    axes[1].set_xticks(range(1, no_drivers + 1))
 
-    axes[2].hist(all_race_times, bins=30)
+    _plot_smooth_density(axes[2], all_race_times)
     axes[2].set_title("Time per race")
     axes[2].set_xlabel("Time (s)")
+    axes[2].set_ylabel("Density")
+
     fig.tight_layout()
     fig.savefig(plot_path, dpi=150)
     plt.close(fig)
