@@ -1,0 +1,204 @@
+% Compiler avec pdfLaTeX, BibTeX, puis deux fois pdfLaTeX.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx}
+\usepackage[locale=FR]{siunitx}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+
+% Informations de la page de garde.
+\newcommand{\universite}{Université de Mons (UMONS)}
+\newcommand{\formation}{Faculté Polytechnique}
+\newcommand{\cours}{Advanced Machine Learning}
+\newcommand{\titreRapport}{Apprentissage par renforcement pour la stratégie de course en Formule 1}
+\newcommand{\auteursRapport}{Alex Thayse\\{}Lucas Bricoult}
+\newcommand{\professeur}{Xavier Siebert}
+\newcommand{\dateRapport}{[Date de remise ou année académique]}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    {\Large\bfseries \universite\par}
+    \vspace{0.4cm}
+    {\large \formation\par}
+    \vspace{1.4cm}
+    {\large Rapport de projet de \cours\par}
+
+    \vfill
+    {\Huge\bfseries \titreRapport\par}
+    \vfill
+
+    {\large\bfseries Auteurs\par}
+    \vspace{0.2cm}
+    {\large \auteursRapport\par}
+    \vspace{0.7cm}
+    {\large\bfseries Professeur\par}
+    \vspace{0.2cm}
+    {\large \professeur\par}
+    \vfill
+    {\large \dateRapport\par}
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+
+\section{Introduction}
+
+Lors d'un Grand Prix de Formule 1, les pilotes parcourent plusieurs dizaines de tours d'un même circuit. Au fil des tours, les pneus s'usent et peuvent perdre de l'adhérence, ce qui rend la voiture moins rapide. Pour les remplacer, le pilote quitte brièvement la piste et passe par les stands, où son équipe peut monter des pneus d'un autre type, appelé \emph{composé}. Sur piste sèche, un composé tendre offre généralement davantage d'adhérence mais s'use plus vite, tandis qu'un composé dur permet en général de rouler plus longtemps. Chaque arrêt coûte du temps, notamment parce que le pilote doit ralentir dans la voie des stands. S'arrêter tôt peut donc permettre de gagner du temps grâce aux pneus neufs, avec le risque de reprendre la piste derrière des voitures plus lentes ou d'user ce nouveau train de pneus avant l'arrivée. Si un incident nécessite l'intervention de la voiture de sécurité, les pilotes ralentissent et le temps perdu en passant par les stands peut diminuer. Le problème de stratégie étudié dans ce rapport consiste à décider, à chaque tour, s'il vaut mieux rester en piste ou s'arrêter et, dans ce dernier cas, quel composé choisir.
+
+Pour étudier ce problème, nous reprenons le simulateur de course développé par Heilmeier et ses coauteurs. Leur premier travail décrit une simulation tour par tour qui tient compte, entre autres, de la dégradation des pneus, de la consommation de carburant et des interactions entre pilotes~\cite{heilmeier2018simulation}. Les auteurs ont ensuite introduit des effets aléatoires, comme la variabilité des temps au tour et les interventions de la voiture de sécurité, dont ils étudient les conséquences par simulation de Monte-Carlo~\cite{heilmeier2020montecarlo}. Ils ont également proposé le \emph{Virtual Strategy Engineer}, qui automatise la décision de s'arrêter et le choix du composé en fonction de la situation de course~\cite{heilmeier2020vse}.
+
+Dans notre projet, nous utilisons l'agent \emph{Deep Q-Network} (DQN) fourni avec le simulateur comme référence. En nous inspirant de Thomas et al.~\cite{thomas2025explainable}, nous avons ajouté un \emph{Deep Recurrent Q-Network} (DRQN) doté d'une couche LSTM. L'idée est que l'évolution des observations peut apporter une information utile à la décision. Par exemple, un écart de deux secondes avec la voiture qui précède peut avoir des implications différentes selon qu'il se réduit ou se creuse depuis plusieurs tours. Nous cherchons à déterminer si cette mémoire améliore les décisions stratégiques et si son effet se retrouve dans le classement final des courses simulées.
+
+Le projet aborde aussi la question de l'explicabilité. Nous prévoyons d'adapter les trois méthodes étudiées par Thomas et al. pour examiner les décisions du DRQN sous trois angles. TimeSHAP permet d'estimer la contribution des variables et des tours précédents à une décision. VIPER cherche à reproduire la politique de l'agent à l'aide d'un arbre de décision. Enfin, les contrefactuels construits à partir de cet arbre indiquent quels changements pourraient conduire à une autre décision.
+
+\newpage
+
+\section{Travaux connexes et simulateur de course}
+
+Pour évaluer une stratégie, il faut pouvoir rejouer une course en modifiant certaines décisions et observer leurs conséquences jusqu'à l'arrivée. Notre environnement de travail repose sur le simulateur de Heilmeier et ses coauteurs. Leurs trois publications décrivent successivement le calcul du déroulement d'une course, l'introduction d'aléas et l'automatisation des décisions stratégiques. Le travail de Thomas et al. prolonge cette dernière question en étudiant l'utilisation d'un agent récurrent et la manière d'expliquer ses décisions.
+
+\subsection{Simulation tour par tour et effets probabilistes}
+
+Le simulateur décrit par Heilmeier et al.~\cite{heilmeier2018simulation} utilise le tour comme unité de calcul. Pour chaque pilote, il estime le temps nécessaire pour parcourir un tour à partir des caractéristiques de la voiture et des conditions de course. Deux effets évoluent au fil des tours. D'une part, la quantité de carburant diminue et la voiture s'allège. D'autre part, les pneus se dégradent, ce qui tend à augmenter le temps au tour. Un arrêt ajoute le temps passé dans la voie des stands et permet au pilote de repartir avec un autre train de pneus. En cumulant les temps au tour, le simulateur suit les écarts entre les voitures et met à jour le classement.
+
+La Figure~\ref{fig:simulation-tour-par-tour} détaille les étapes répétées à chaque tour. Le passage aux stands est réparti entre le tour d'entrée et le tour de sortie. Entre ces deux étapes, le simulateur estime les temps au tour, applique les effets aléatoires et traite les dépassements.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.63\linewidth]{figures/simulation-tour-par-tour.pdf}
+    \caption{Boucle de simulation d'une course tour par tour. Figure 1 de Heilmeier et al.~\cite{heilmeier2020montecarlo}.}
+    \label{fig:simulation-tour-par-tour}
+\end{figure}
+
+La présence des autres pilotes est importante pour évaluer un arrêt. Sur piste libre, une voiture équipée de pneus neufs peut immédiatement tirer parti de leur adhérence. En course, elle peut ressortir derrière une voiture plus lente. Le gain de rythme dépend alors de sa capacité à dépasser et du temps qu'elle passe dans le trafic. Le dépôt fournit à la fois un simulateur simplifié, qui permet de chercher une stratégie de référence sur piste libre, et un simulateur complet qui représente les interactions entre pilotes. Nous utilisons le second pour entraîner les agents, car une même décision peut avoir des conséquences différentes selon les positions et les stratégies des adversaires. Le calcul à l'échelle du tour permet de répéter la simulation sur un grand nombre de courses.
+
+Même pour une stratégie fixée, le déroulement d'une course peut varier. Heilmeier et al.~\cite{heilmeier2020montecarlo} modélisent notamment les variations de performance au départ, les fluctuations des temps au tour et de la durée des arrêts, ainsi que les accidents et les pannes. Certains événements entraînent une neutralisation, pendant laquelle les voitures doivent ralentir. Derrière une voiture de sécurité, le peloton peut se regrouper et les écarts accumulés peuvent se réduire. Une neutralisation peut aussi modifier le temps perdu aux stands par rapport aux pilotes restés en piste. Le tour auquel elle survient peut donc changer l'intérêt d'un arrêt.
+
+L'approche Monte-Carlo consiste à simuler plusieurs fois une même course en tirant différentes réalisations de ces aléas. Pour une stratégie donnée, on obtient ainsi une distribution de résultats, dont on peut examiner la moyenne et la dispersion. Deux stratégies proches en moyenne peuvent réagir différemment à une neutralisation ou à un arrêt plus long que prévu. Dans notre projet, ces variations permettent également d'exposer les agents à plusieurs déroulements possibles d'une même course.
+
+\subsection{Virtual Strategy Engineer et apprentissage par renforcement}
+
+Pour simuler une course complète, il faut spécifier comment chaque pilote décide de s'arrêter. Une stratégie fixée à l'avance donne au simulateur les tours d'arrêt et les composés à utiliser, mais elle ne s'adapte pas si la course évolue autrement que prévu. Le \emph{Virtual Strategy Engineer} (VSE) proposé par Heilmeier et al.~\cite{heilmeier2020vse} automatise cette décision. La version supervisée présentée dans l'article utilise deux réseaux de neurones entraînés sur les données de chronométrage des saisons 2014 à 2019. Le premier décide si un arrêt doit être effectué et le second sélectionne le composé à monter. Le simulateur peut ainsi faire réagir les pilotes aux situations rencontrées pendant la course.
+
+La Figure~\ref{fig:vse-supervise} montre comment les deux réseaux se partagent la décision stratégique. Le choix du composé intervient lorsque le premier réseau recommande un arrêt.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.63\linewidth]{figures/vse-supervise.pdf}
+    \caption{Les deux décisions du VSE supervisé. Figure 3 de Heilmeier et al.~\cite{heilmeier2020vse}.}
+    \label{fig:vse-supervise}
+\end{figure}
+
+Le dépôt contient également une version du VSE fondée sur l'apprentissage par renforcement, qui sert de point de départ à notre projet. Elle utilise un DQN pour estimer l'intérêt à long terme de chaque action à partir de l'observation courante. L'agent apprend en simulant des courses et en recevant une récompense qui dépend des conséquences de ses décisions. Ce cadre est pertinent pour les arrêts au stand, dont le coût est immédiat alors que le bénéfice éventuel se répartit sur les tours suivants. L'environnement permet notamment de confier un pilote à l'agent et de laisser les adversaires suivre la politique du VSE supervisé.
+
+Thomas et al.~\cite{thomas2025explainable} abordent le problème dans leur système \emph{Race Strategy Reinforcement Learning} (RSRL). Ils choisissent un DRQN car l'observation disponible à un tour donné ne suffit pas toujours à caractériser ce qui se passe en piste. L'historique peut, par exemple, aider l'agent à distinguer un écart qui se réduit progressivement d'un écart qui reste stable. Les auteurs étudient aussi la généralisation à plusieurs circuits et appliquent trois méthodes d'explicabilité à leur agent. TimeSHAP attribue une partie de la décision aux variables observées et aux tours passés. VIPER construit un arbre de décision qui approxime la politique apprise. Cet arbre sert ensuite à produire des contrefactuels, qui illustrent quelles modifications des observations conduiraient à une autre décision.
+
+Nous reprenons l'idée d'introduire une mémoire dans l'agent en intégrant un DRQN à l'environnement de Heilmeier. Ce cadre commun permet de comparer notre agent récurrent au DQN du dépôt sur les mêmes scénarios de course. Les méthodes d'explicabilité de Thomas et al. serviront ensuite à examiner certaines décisions du DRQN, en particulier le choix de rester en piste ou de s'arrêter à un tour donné.
+
+\newpage
+
+\section{Formulation du problème}
+
+Nous considérons le cas où l'agent définit la stratégie d'un seul pilote, tandis que les adversaires sont contrôlés par le VSE supervisé. Un épisode correspond à une course simulée. Au pas $t$, l'agent reçoit un état observable $s_t \in \mathcal{S}$, où $\mathcal{S}$ désigne l'espace des états fournis à l'agent. Il choisit une action $a_t \in \mathcal{A}$ selon sa politique $\pi$. Le simulateur effectue la transition vers $s_{t+1}$ et fournit la récompense $r_{t+1}$. Le DQN et le DRQN utilisent le même environnement, avec les mêmes observations, actions et règles de récompense.
+
+\subsection{Observations, actions et récompense}
+
+\paragraph{Observations.}
+L'observation rassemble les informations dont dispose l'agent au moment de décider. Elle contient quatre variables numériques normalisées : la progression dans la course, la position du pilote, la perte de positions estimée en cas d'arrêt et l'âge virtuel des pneus. Cet âge évolue selon les conditions de roulage, notamment pendant les neutralisations. Pour estimer la perte de positions, le simulateur compte les voitures dont le retard est inférieur au temps estimé d'un passage aux stands. Cette estimation donne à l'agent une indication sur le trafic dans lequel il pourrait ressortir.
+
+Les autres variables sont encodées sous forme d'indicateurs binaires ou de catégories : le composé actuel, l'utilisation préalable d'au moins deux composés différents, le statut de la voiture de sécurité réelle ou virtuelle, la présence de voitures proches devant et derrière, la possibilité de répondre à un \emph{undercut} et l'identité du pilote. Un \emph{undercut} consiste à s'arrêter avant un adversaire pour tenter de le dépasser grâce au gain de rythme sur pneus neufs. Les écarts avec les voisins immédiats sont ici résumés par un seuil de proximité de $1{,}5$ seconde.
+
+\paragraph{Actions.}
+Si $K$ composés pour piste sèche sont configurés pour la course, l'espace d'actions est $\mathcal{A} = \{0, 1, \ldots, K\}$. L'action $0$ correspond à rester en piste. Chaque action $k > 0$ demande un arrêt et le montage du $k$-ième composé de la liste. Une seule décision détermine donc à la fois si le pilote s'arrête et, le cas échéant, avec quels pneus il repart, comme dans la formulation par renforcement décrite par Heilmeier et al.~\cite{heilmeier2020vse}.
+
+\paragraph{Récompense.}
+La récompense intermédiaire combine deux termes. Le premier compare le temps au tour du pilote à un temps de référence obtenu par une pré-simulation sur piste libre et ajusté en cas de neutralisation. Le temps attribué au pilote inclut le coût du passage aux stands s'il s'est arrêté. Le second terme dépend du nombre net de places gagnées ou perdues lors de la transition vers $s_{t+1}$. En notant $\Delta p_{t+1}$ ce nombre, positif lorsque le pilote remonte au classement, on obtient
+\[
+    r_{t+1}^{\mathrm{inter}}
+    = 0{,}1\left[(\ell_{t+1}^{\mathrm{ref}} - \ell_{t+1}) + 5\,\Delta p_{t+1}\right],
+\]
+où $\ell_{t+1}^{\mathrm{ref}}$ et $\ell_{t+1}$ désignent respectivement le temps de référence et le temps attribué au pilote. Dans certaines situations derrière la voiture de sécurité, le terme temporel est mis à zéro. À l'arrivée, l'environnement ajoute la différence entre le rang théorique du pilote, calculé à partir du rythme de pré-simulation des pilotes ayant terminé, et son rang final. Une pénalité de $10$ s'applique si le pilote a utilisé un seul composé. Si $N$ désigne le pas terminal, les agents cherchent à maximiser l'espérance du retour $G_t = \sum_{i=0}^{N-t-1} \gamma^i r_{t+i+1}$. Le facteur d'actualisation $\gamma = 1$ donne le même poids aux récompenses de tous les tours.
+
+\subsection{Observabilité partielle et historique des tours}
+
+Le simulateur connaît les temps cumulés de toutes les voitures, mais l'agent n'en reçoit qu'un résumé. Deux situations peuvent donc donner lieu à des observations similaires tout en appelant des décisions différentes. Une voiture située à deux secondes devant le pilote est au-delà du seuil de proximité. Si elle était à quatre secondes quelques tours auparavant, le pilote la rattrape, alors qu'il peut perdre du terrain si elle était à moins d'une seconde. L'observation du dernier tour donne la même indication de proximité dans les deux cas. Un historique peut apporter des indices sur la dynamique de course, même si les écarts exacts restent absents de l'observation.
+
+C'est cette observabilité partielle qui motive l'ajout du DRQN, inspiré par Thomas et al.~\cite{thomas2025explainable}. Chez ces auteurs, l'agent reçoit notamment des écarts continus et sa récompense terminale dépend du barème de points de la Formule~1. Nous conservons la formulation du dépôt pour la comparaison principale. Le DQN décide à partir de $s_t$, tandis que le DRQN résume l'historique des observations dans un état caché, mis à jour à chaque tour. La comparaison vise ainsi à évaluer l'apport de cet historique dans les conditions de simulation retenues.
+
+\newpage
+
+\section{Agents DQN et DRQN}
+
+Dans la notation du cours, $q^\pi(s,a)$ est l'espérance du retour $G_t$ si l'agent choisit l'action $a$ dans l'état $s$, puis suit la politique $\pi$. Le q-learning utilise la meilleure valeur estimée au pas suivant pour approcher la q-valeur optimale $q^*(s,a)$. Par exemple, un arrêt peut avoir un coût immédiat et recevoir malgré tout une q-valeur élevée si le gain de rythme sur les tours suivants compense cette perte.
+
+\subsection{DQN de référence}
+
+Le \emph{Deep Q-Network} (DQN) approxime les q-valeurs à l'aide d'un réseau de neurones~\cite{mnih2015human}. Nous utilisons l'implémentation PyTorch du dépôt comme référence. Le réseau reçoit le vecteur $s_t$ et le transforme au moyen de deux couches entièrement connectées de 64 neurones, chacune suivie d'une activation ReLU. La couche de sortie est linéaire et comporte $K+1$ neurones. Le premier donne la valeur estimée de rester en piste et les $K$ suivants correspondent aux arrêts avec chacun des composés configurés. La figure~\ref{fig:architecture-dqn} résume ce calcul.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth]{figures/architecture-dqn.pdf}
+    \caption{Architecture du DQN utilisé dans le projet. Schéma généré avec l'aide d'une IA à partir du code du projet.}
+    \label{fig:architecture-dqn}
+\end{figure}
+
+Les transitions $(s_t,a_t,r_{t+1},s_{t+1})$ sont stockées dans une mémoire de rejeu d'expériences $\mathcal{D}$ (\emph{experience replay}). Elles sont échantillonnées individuellement pour former les mini-lots d'entraînement. Le réseau en ligne de poids $w^B$ prédit $q(s_t,a_t,w^B)$. La cible du q-learning est calculée avec un second réseau de poids $w^A$ :
+\[
+    \text{cible} =
+    \begin{cases}
+        r_{t+1}, & \text{si la transition termine la course}, \\
+        r_{t+1} + \gamma \displaystyle\max_{a' \in \mathcal{A}}
+             q(s_{t+1},a',w^A), & \text{sinon}.
+    \end{cases}
+\]
+L'erreur de différence temporelle est l'écart entre la cible et la prédiction du réseau en ligne. L'optimiseur Adam ajuste $w^B$ en minimisant l'erreur quadratique moyenne sur le mini-lot. Les poids du réseau cible restent fixes pendant le calcul de la mise à jour et sont synchronisés selon la règle $w^A \leftarrow w^B$.
+
+Après une collecte initiale d'actions aléatoires, les deux agents utilisent une politique \emph{softmax}. La distribution de Boltzmann donne la probabilité de choisir l'action $a$ au pas $t$ :
+\[
+    p(a) = \frac{\exp(\beta q_t(a))}
+                  {\sum_{b\in\mathcal{A}} \exp(\beta q_t(b))},
+    \qquad \tau = \frac{1}{\beta},
+\]
+où $q_t(a)$ est la q-valeur estimée par l'agent à ce pas et $\tau$ est la température. La température diminue au cours de l'entraînement, ce qui favorise progressivement les actions les mieux évaluées. Lors de l'évaluation, les agents utilisent une politique gloutonne et choisissent l'action de q-valeur maximale.
+
+\subsection{Architecture récurrente et apprentissage sur des séquences}
+
+Le \emph{Deep Recurrent Q-Network} (DRQN) ajoute une mémoire au réseau de valeurs~\cite{hausknecht2015deep}. Nous avons repris cette idée, également utilisée par Thomas et al. pour la stratégie de course~\cite{thomas2025explainable}, en insérant une couche LSTM de 64 unités entre les deux couches denses et la sortie linéaire. À chaque tour, le LSTM reçoit la représentation de l'observation courante ainsi que l'état caché $h_{t-1}$ et l'état de cellule $c_{t-1}$ hérités du tour précédent. Il produit les nouveaux états $(h_t,c_t)$ et la sortie linéaire transforme $h_t$ en un vecteur de $K+1$ valeurs. La figure~\ref{fig:architecture-drqn} montre ce passage d'information entre deux tours. Les états du LSTM sont réinitialisés au début de chaque course.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth]{figures/architecture-drqn.pdf}
+    \caption{Architecture du DRQN utilisé dans le projet. Schéma généré avec l'aide d'une IA à partir du code du projet.}
+    \label{fig:architecture-drqn}
+\end{figure}
+
+Pour entraîner le LSTM, les transitions doivent être présentées dans leur ordre d'apparition. Le tampon du DRQN conserve donc les épisodes et peut échantillonner des courses entières ou des sous-séquences contiguës. La configuration retenue dans le script utilise les courses entières. Dans un lot qui contient des séquences de longueurs différentes, les plus courtes sont complétées par des zéros et un masque limite le calcul de l'erreur aux transitions réelles. Le réseau produit une valeur pour chaque action à chaque tour, puis l'erreur est calculée sur la valeur de l'action effectivement jouée. La propagation du gradient à travers la séquence permet d'ajuster les paramètres de la mémoire en fonction des erreurs observées à plusieurs tours.
+
+L'ajout du LSTM modifie à la fois le nombre de paramètres et la manière dont les expériences sont présentées au réseau. Une différence de performance entre les deux agents doit donc être interprétée en tenant compte de ces deux effets et du protocole d'entraînement.
+
+\section{Protocole expérimental}
+\section{Résultats}
+
+\section{Explicabilité des décisions}
+\subsection{Attributions avec TimeSHAP}
+\subsection{Arbre de substitution avec VIPER}
+\subsection{Explications contrefactuelles}
+
+\section{Discussion et limites}
+\section{Conclusion}
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\end{document}
