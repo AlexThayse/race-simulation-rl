@@ -42,7 +42,7 @@ class DRQNConfig:
     log_interval: int = training.log_interval
 
 
-RUN_NAME = "Comparaison des pertes quadratique et de Huber"  # Laisser vide pour un dossier simplement horodaté.
+RUN_NAME = "Comparaison des architectures FC et LSTM"  # Laisser vide pour un dossier simplement horodaté.
 
 BASE = DRQNConfig(
     num_iterations=2_000,
@@ -51,10 +51,22 @@ BASE = DRQNConfig(
     initial_collect_steps=200,
     boltzmann_exploration=True,
     n_step_update=1,
+    loss_fn="huber",
+    gamma=1.0,
+    batch_size=128,
+    collect_steps_per_iteration=1,
+    sequence_length=16,
+    fc_layer_params=(64, 64),
+    lstm_hidden_size=64,
 )
+FC_ARCHITECTURES = ((64, 64), (64,), (64, 64, 64), (32, 32), (128, 128))
+LSTM_HIDDEN_SIZES = (32, 64, 128)
 MODELS = {
-    "quadratique": BASE,
-    "huber": replace(BASE, loss_fn="huber"),
+    f"fc_{'x'.join(str(width) for width in layers)}_lstm_{hidden_size}": replace(
+        BASE, fc_layer_params=layers, lstm_hidden_size=hidden_size
+    )
+    for layers in FC_ARCHITECTURES
+    for hidden_size in LSTM_HIDDEN_SIZES
 }
 
 # Conditions communes à toutes les variantes.

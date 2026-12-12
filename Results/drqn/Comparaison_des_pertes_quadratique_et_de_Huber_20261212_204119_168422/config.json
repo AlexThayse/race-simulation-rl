@@ -1,0 +1,63 @@
+{
+  "run_name": "Comparaison des pertes quadratique et de Huber",
+  "race": "Spa_2019",
+  "driver": "HAM",
+  "mcs": "pars_mcs.ini",
+  "train_opponents": "supervised",
+  "test_opponents": "supervised",
+  "train_seed": 42,
+  "test_seed": 10000,
+  "test_races": 500,
+  "models": {
+    "quadratique": {
+      "fc_layer_params": [
+        64,
+        64
+      ],
+      "lstm_hidden_size": 64,
+      "sequence_length": null,
+      "learning_rate": 0.0003,
+      "gamma": 1.0,
+      "n_step_update": 1,
+      "double_drqn": false,
+      "loss_fn": "mse",
+      "target_update_period": 250,
+      "num_iterations": 2000,
+      "boltzmann_exploration": true,
+      "epsilon_start": null,
+      "epsilon_end": 0.05,
+      "replay_buffer_max_length": 200000,
+      "initial_collect_steps": 200,
+      "collect_steps_per_iteration": 1,
+      "batch_size": 64,
+      "eval_interval": 500,
+      "num_eval_episodes": 20,
+      "log_interval": 500
+    },
+    "huber": {
+      "fc_layer_params": [
+        64,
+        64
+      ],
+      "lstm_hidden_size": 64,
+      "sequence_length": null,
+      "learning_rate": 0.0003,
+      "gamma": 1.0,
+      "n_step_update": 1,
+      "double_drqn": false,
+      "loss_fn": "huber",
+      "target_update_period": 250,
+      "num_iterations": 2000,
+      "boltzmann_exploration": true,
+      "epsilon_start": null,
+      "epsilon_end": 0.05,
+      "replay_buffer_max_length": 200000,
+      "initial_collect_steps": 200,
+      "collect_steps_per_iteration": 1,
+      "batch_size": 64,
+      "eval_interval": 500,
+      "num_eval_episodes": 20,
+      "log_interval": 500
+    }
+  }
+}
