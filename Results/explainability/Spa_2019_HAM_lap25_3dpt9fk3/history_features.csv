@@ -1,0 +1,12 @@
+Random seed,NSamples,Feature,Shapley Value
+42,512,Avancement course,-0.6552783221361183
+42,512,Position relative,-0.010949389352685123
+42,512,Perte de positions estimée,0.6212017240623632
+42,512,Âge relatif des pneus,-0.06148435830005593
+42,512,Composé,0.0
+42,512,Deux composés utilisés,0.0
+42,512,Statut SC/VSC,0.0001186969556981288
+42,512,Voiture proche devant,0.00012886523313469474
+42,512,Voiture proche derrière,-0.2526197509041853
+42,512,Undercut défendable,9.165251006681974e-05
+42,512,Pilote,0.0

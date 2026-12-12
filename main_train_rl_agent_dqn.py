@@ -30,7 +30,6 @@ learning_rate = 1e-3
 gamma = 1.0  # discount rate
 n_step_update = 1 # signifie que le DQN calcule sa target à partir de la reward de n_step_update transitions, cumulant les rewards de plusieurs pas futurs.
 target_update_period = 1 # nombre d'itérations entre deux copies des poids du network principal vers le target network, utilisé pour calculer les targets du DQN. 
-dueling_q_net = False # activer le dueling
 
 # training options
 log_interval = 500
@@ -44,11 +43,7 @@ num_races_postproc = 500
 vse_others_postproc = "supervised"
 
 
-def main():
-    evaluate_positions = calculate_final_positions and vse_others != 'multi_agent'
-    if calculate_final_positions and not evaluate_positions:
-        print('WARNING: Final-position evaluation is not implemented for multi-agent training.')
-
+def make_training_envs(race, mcs_pars_file, vse_others, controlled_driver):
     race_pars_file = 'pars_%s.ini' % race
     pars_in = racesim.src.import_pars.import_pars(use_print=False, 
                                                   use_vse=False, 
@@ -67,8 +62,15 @@ def main():
     else:
         environment_class = machine_learning_rl_training.src.rl_environment_single_agent.RaceSimulation
         env_kwargs.update(vse_type=vse_others, controlled_driver=controlled_driver)
-    train_env = environment_class(**env_kwargs) # environnement de course utilisé pour générer les expériences d'entraînement
-    eval_env = environment_class(**env_kwargs) # environnement pour évaluer périodiquement la politique apprise, sans l'utiliser pour entraîner le réseau
+    return environment_class(**env_kwargs), environment_class(**env_kwargs)
+
+
+def main():
+    evaluate_positions = calculate_final_positions and vse_others != 'multi_agent'
+    if calculate_final_positions and not evaluate_positions:
+        print('WARNING: Final-position evaluation is not implemented for multi-agent training.')
+
+    train_env, eval_env = make_training_envs(race, mcs_pars_file, vse_others, controlled_driver)
     print('INFO: Training PyTorch DQN on %s against %s.' % (race, vse_others))
     agent=DQN()
     network, eval_steps, eval_returns, losses = agent.train(
@@ -81,8 +83,8 @@ def main():
 
     output_path = os.path.join(os.path.dirname(os.path.abspath(__file__)),'machine_learning_rl_training', 'output')
     os.makedirs(output_path, exist_ok=True)
-    preprocessor_path = os.path.join(output_path, 'preprocessor_reinforcement_%s.pkl' % race)
-    model_path = os.path.join(output_path, 'nn_reinforcement_%s.pt' % race)
+    preprocessor_path = os.path.join(output_path, 'preprocessor_reinforcement_dqn_%s.pkl' % race)
+    model_path = os.path.join(output_path, 'nn_reinforcement_dqn_%s.pt' % race)
     with open(preprocessor_path, 'wb') as fh:
         pickle.dump(train_env.cat_preprocessor, fh)
     save_q_network(network, model_path)
@@ -100,7 +102,7 @@ def main():
     for axis in axes:
         axis.grid(True)
     fig.tight_layout()
-    fig.savefig(os.path.join(output_path, 'training_curves_%s.png' % race), dpi=150)
+    fig.savefig(os.path.join(output_path, 'training_curves_dqn_%s.png' % race), dpi=150)
     plt.close(fig)
 
     if evaluate_positions:

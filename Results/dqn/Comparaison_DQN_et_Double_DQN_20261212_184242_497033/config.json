@@ -1,0 +1,65 @@
+{
+  "run_name": "Comparaison DQN et Double DQN",
+  "race": "Spa_2019",
+  "driver": "HAM",
+  "mcs": "pars_mcs.ini",
+  "train_opponents": "supervised",
+  "test_opponents": "supervised",
+  "train_seed": 42,
+  "test_seed": 10000,
+  "test_races": 500,
+  "models": {
+    "baseline_dqn": {
+      "fc_layer_params": [
+        64,
+        64
+      ],
+      "activation": "relu",
+      "learning_rate": 0.0003,
+      "adam_eps": 1e-07,
+      "gamma": 1.0,
+      "n_step_update": 1,
+      "double_dqn": false,
+      "target_update_period": 250,
+      "temperature_start": 1.0,
+      "temperature_end": 0.01,
+      "exploration": "epsilon_greedy",
+      "epsilon_start": 1.0,
+      "epsilon_end": 0.05,
+      "num_iterations": 2000,
+      "replay_buffer_max_length": 200000,
+      "initial_collect_steps": 200,
+      "collect_steps_per_iteration": 1,
+      "batch_size": 64,
+      "eval_interval": 500,
+      "num_eval_episodes": 20,
+      "log_interval": 500
+    },
+    "double_dqn": {
+      "fc_layer_params": [
+        64,
+        64
+      ],
+      "activation": "relu",
+      "learning_rate": 0.0003,
+      "adam_eps": 1e-07,
+      "gamma": 1.0,
+      "n_step_update": 1,
+      "double_dqn": true,
+      "target_update_period": 250,
+      "temperature_start": 1.0,
+      "temperature_end": 0.01,
+      "exploration": "epsilon_greedy",
+      "epsilon_start": 1.0,
+      "epsilon_end": 0.05,
+      "num_iterations": 2000,
+      "replay_buffer_max_length": 200000,
+      "initial_collect_steps": 200,
+      "collect_steps_per_iteration": 1,
+      "batch_size": 64,
+      "eval_interval": 500,
+      "num_eval_episodes": 20,
+      "log_interval": 500
+    }
+  }
+}

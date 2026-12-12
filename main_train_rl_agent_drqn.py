@@ -4,9 +4,10 @@ import os
 import pickle
 import numpy as np
 import matplotlib.pyplot as plt
+from machine_learning.src.recurrent_q_network import save_recurrent_q_network
 import racesim
 import machine_learning_rl_training
-from machine_learning_rl_training.src.drqn import DRQN, save_recurrent_q_network
+from machine_learning_rl_training.src.drqn import DRQN
 
 
 # environment parameters
@@ -19,14 +20,14 @@ mcs_pars_file = "pars_mcs.ini"  # parameter file for Monte Carlo parameters
 
 # hyperparameters (short training configuration for DRQN)
 num_iterations = 2_000
-replay_buffer_max_length = 20_000
+replay_buffer_max_length = 200_000
 initial_collect_steps = 200
 collect_steps_per_iteration = 1
 
 fc_layer_params = (64, 64,)
 lstm_hidden_size = 64
 sequence_length = None  # None = full episodes; set an int (e.g. 16) to sample fixed-length subsequences
-batch_size = 32
+batch_size = 64
 learning_rate = 1e-3
 gamma = 1.0  # discount rate
 n_step_update = 1
@@ -134,7 +135,6 @@ def main():
             model_path=model_path,
             vse_others=vse_others_postproc,
             recurrent=True,
-            plot_path='postproc_results_drqn.png',
         )
 
 

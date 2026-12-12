@@ -1,0 +1,178 @@
+{
+  "settings": {
+    "race": "Spa_2019",
+    "driver": "HAM",
+    "model": null,
+    "preprocessor": null,
+    "seed": 42,
+    "output": "/mnt/d/UMONS - Cours/MA2/Advanced ML/F1-Strategy-Project/race-simulation/Results/explainability",
+    "lap": 25,
+    "samples": 512,
+    "iterations": 50,
+    "races_per_iteration": 2,
+    "depth": 5,
+    "background_races": 3,
+    "validation_races": 10,
+    "test_races": 100
+  },
+  "model": "nn_reinforcement_drqn_Spa_2019.pt",
+  "model_sha256": "e848ec0ac74c55a725c0a34c751c3aa469db563e823cc39e86e873615173d2eb",
+  "preprocessor_sha256": "3d36dc72ffe97266465fe79c8070147dc022ffbcb4fb1e926085429e01aee48f",
+  "actions": [
+    "Rester",
+    "A3",
+    "A4"
+  ],
+  "category_codes": {
+    "cur_compound": {
+      "A3": 1,
+      "A4": 2
+    },
+    "driver_initials": {
+      "ALB": 1,
+      "BOT": 2,
+      "GAS": 3,
+      "GIO": 4,
+      "GRO": 5,
+      "HAM": 6,
+      "HUL": 7,
+      "KUB": 8,
+      "KVY": 9,
+      "LEC": 10,
+      "MAG": 11,
+      "NOR": 12,
+      "PER": 13,
+      "RAI": 14,
+      "RIC": 15,
+      "RUS": 16,
+      "SAI": 17,
+      "STR": 18,
+      "VER": 19,
+      "VET": 20
+    }
+  },
+  "reference": [
+    0.2954545319080353,
+    0.15789473056793213,
+    0.5263158082962036,
+    0.34090909361839294,
+    2.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    6.0
+  ],
+  "q": [
+    -0.44408100843429565,
+    -0.627936840057373,
+    -2.684661388397217
+  ],
+  "oracle_action": 0,
+  "tree_action": 0,
+  "timeshap": {
+    "q_value": -0.4440809488296509,
+    "reference_q_value": -0.08529006689786911,
+    "difference": -0.35879088193178177,
+    "event_additivity_residual": -5.551115123125783e-17,
+    "feature_additivity_residual": 0.0,
+    "current_reference_q": -0.19313159584999084,
+    "current_residual": 0.0,
+    "perturbation_mae": 0.38819086627644445,
+    "benchmark_decisions": 100
+  },
+  "best_iteration": 50,
+  "test": {
+    "accuracy": 0.9851162790697674,
+    "macro_f1": 0.5541631611522778,
+    "f1_by_action": [
+      0.9923863906733286,
+      0.6701030927835051,
+      0.0
+    ],
+    "confusion": [
+      [
+        4171,
+        30,
+        0
+      ],
+      [
+        34,
+        65,
+        0
+      ],
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "test_races": 100,
+    "decisions": 4300
+  },
+  "path": [
+    {
+      "feature": "Âge relatif des pneus",
+      "value": 0.5663424134254456,
+      "threshold": 0.6615314483642578,
+      "operator": "<="
+    },
+    {
+      "feature": "Position relative",
+      "value": 0.05263157933950424,
+      "threshold": 0.8684210479259491,
+      "operator": "<="
+    },
+    {
+      "feature": "Âge relatif des pneus",
+      "value": 0.5663424134254456,
+      "threshold": 0.6166795790195465,
+      "operator": "<="
+    },
+    {
+      "feature": "Âge relatif des pneus",
+      "value": 0.5663424134254456,
+      "threshold": 0.5909153819084167,
+      "operator": "<="
+    },
+    {
+      "feature": "Statut SC/VSC",
+      "value": 0.0,
+      "threshold": 3.5,
+      "operator": "<="
+    }
+  ],
+  "counterfactuals": [
+    {
+      "target": 1,
+      "distance": 0.05033719539642334,
+      "state": [
+        0.5681818127632141,
+        0.05263157933950424,
+        0.21052631735801697,
+        0.6166796088218689,
+        2.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        6.0
+      ],
+      "changes": [
+        {
+          "feature": "Âge relatif des pneus",
+          "before": 0.5663424134254456,
+          "after": 0.6166796088218689
+        }
+      ],
+      "reachable": true,
+      "oracle_action": 0
+    },
+    {
+      "target": 2,
+      "reachable": false
+    }
+  ]
+}

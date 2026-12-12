@@ -1,0 +1,101 @@
+test_race,lap,action,kept_features,drqn_q,additive_q,absolute_error
+1,24,0,"Avancement course,Position relative,Âge relatif des pneus,Deux composés utilisés,Statut SC/VSC,Undercut défendable",-0.7935718297958374,-0.61226385148863,0.18130797830720735
+1,27,0,"Position relative,Âge relatif des pneus,Composé,Deux composés utilisés,Voiture proche derrière,Undercut défendable",-0.25762540102005005,-0.4594742531577742,0.20184885213772413
+1,5,0,"Voiture proche devant,Voiture proche derrière,Undercut défendable,Pilote",-0.8850629925727844,-1.0373282670974733,0.15226527452468885
+1,1,0,"Avancement course,Position relative,Âge relatif des pneus,Composé,Voiture proche devant,Undercut défendable,Pilote",-0.8960605263710022,-0.9960997710625339,0.10003924469153169
+1,38,0,"Avancement course,Position relative,Perte de positions estimée,Deux composés utilisés,Statut SC/VSC,Voiture proche devant,Undercut défendable,Pilote",-6.9543023109436035,-4.060124363005158,2.894177947938445
+1,3,0,"Deux composés utilisés,Statut SC/VSC,Voiture proche devant,Undercut défendable",-0.7350839972496033,-0.735084056854248,5.960464477539063e-08
+1,8,0,"Avancement course,Perte de positions estimée,Composé,Deux composés utilisés,Statut SC/VSC,Voiture proche devant,Voiture proche derrière,Undercut défendable",-1.1406937837600708,-1.1743071238199867,0.0336133400599159
+1,9,0,"Avancement course,Position relative,Âge relatif des pneus,Composé,Deux composés utilisés,Statut SC/VSC,Voiture proche derrière,Undercut défendable",-0.4115508794784546,-0.4539054508010553,0.04235457132260073
+1,18,0,"Position relative,Perte de positions estimée,Voiture proche devant,Voiture proche derrière,Undercut défendable",0.326551616191864,0.3364220062891643,0.009870390097300286
+1,36,0,"Perte de positions estimée,Composé,Voiture proche devant",-0.827105700969696,0.22161949028571115,1.0487251912554072
+2,36,0,"Position relative,Perte de positions estimée,Âge relatif des pneus,Composé,Deux composés utilisés,Voiture proche derrière,Pilote",0.5219956636428833,1.5601261431972144,1.0381304795543311
+2,35,0,"Âge relatif des pneus,Statut SC/VSC,Undercut défendable",-1.6781153678894043,-1.2070826619863515,0.4710327059030528
+2,43,0,"Position relative,Âge relatif des pneus,Statut SC/VSC,Voiture proche derrière,Undercut défendable",-1.826348066329956,-1.793914121886095,0.03243394444386105
+2,12,0,"Avancement course,Position relative,Pilote",-0.1831839382648468,-0.16950714588165283,0.01367679238319397
+2,10,0,"Avancement course,Position relative,Perte de positions estimée,Âge relatif des pneus,Statut SC/VSC,Voiture proche devant,Undercut défendable,Pilote",-1.065381646156311,-1.065381646156311,0.0
+2,40,0,"Avancement course,Perte de positions estimée,Âge relatif des pneus,Deux composés utilisés,Statut SC/VSC,Undercut défendable,Pilote",-7.192012310028076,-4.256739311541118,2.9352729984869583
+2,14,0,"Avancement course,Position relative,Perte de positions estimée,Âge relatif des pneus,Deux composés utilisés,Statut SC/VSC,Voiture proche devant,Voiture proche derrière,Pilote",-0.4199094772338867,-0.4199097156524658,2.384185791015625e-07
+2,5,0,"Position relative,Composé,Deux composés utilisés,Statut SC/VSC,Voiture proche devant,Voiture proche derrière,Undercut défendable,Pilote",-0.6224560737609863,-0.6224563121795654,2.384185791015625e-07
+2,8,0,"Avancement course,Position relative,Perte de positions estimée,Âge relatif des pneus,Deux composés utilisés,Statut SC/VSC,Undercut défendable",-1.2375797033309937,-1.2375798225402832,1.1920928955078125e-07
+2,31,0,"Avancement course,Position relative,Perte de positions estimée,Âge relatif des pneus,Composé,Deux composés utilisés,Statut SC/VSC,Voiture proche devant,Voiture proche derrière,Pilote",-1.0136454105377197,-1.0136451721191406,2.384185791015625e-07
+3,18,0,"Avancement course,Position relative,Perte de positions estimée,Âge relatif des pneus,Composé,Deux composés utilisés,Statut SC/VSC,Voiture proche devant,Voiture proche derrière,Undercut défendable",0.4523903429508209,0.45239025354385376,8.940696716308594e-08
+3,35,0,"Avancement course,Statut SC/VSC",-4.318601608276367,-4.8015735412637355,0.4829719329873683
+3,9,0,"Avancement course,Composé,Statut SC/VSC,Voiture proche devant,Voiture proche derrière,Undercut défendable,Pilote",-0.34987300634384155,-0.28961087763309484,0.06026212871074671
+3,42,0,Voiture proche derrière,-1.854512095451355,-1.8545119762420654,1.1920928955078125e-07
+3,28,0,"Avancement course,Position relative,Âge relatif des pneus,Composé,Deux composés utilisés,Statut SC/VSC,Voiture proche devant,Voiture proche derrière,Undercut défendable,Pilote",-2.1347877979278564,-2.0753280239800604,0.059459773947796
+3,21,0,"Avancement course,Position relative,Perte de positions estimée,Âge relatif des pneus,Statut SC/VSC,Voiture proche devant,Voiture proche derrière,Undercut défendable",-0.04570712894201279,-0.04570727795362478,1.4901161199398771e-07
+3,17,0,"Avancement course,Perte de positions estimée,Deux composés utilisés,Statut SC/VSC,Voiture proche derrière",0.43439096212387085,0.42733773589134216,0.0070532262325286865
+3,1,0,"Avancement course,Position relative,Âge relatif des pneus,Composé,Deux composés utilisés,Statut SC/VSC,Voiture proche devant,Pilote",-1.4733262062072754,-1.101268922785918,0.37205728342135735
+3,37,0,"Avancement course,Position relative,Perte de positions estimée,Composé,Deux composés utilisés,Statut SC/VSC,Voiture proche devant,Undercut défendable,Pilote",-3.0316340923309326,-2.807738998035589,0.2238950942953437
+3,24,0,"Avancement course,Deux composés utilisés,Voiture proche devant",-0.8013454675674438,-0.8872097103546055,0.08586424278716165
+4,17,0,"Avancement course,Perte de positions estimée,Âge relatif des pneus,Deux composés utilisés,Statut SC/VSC,Voiture proche derrière,Undercut défendable,Pilote",0.14540983736515045,0.08981885934869449,0.05559097801645596
+4,16,0,"Avancement course,Position relative,Perte de positions estimée,Deux composés utilisés,Undercut défendable,Pilote",0.37201133370399475,0.33657092240949466,0.035440411294500096
+4,24,0,"Avancement course,Position relative,Âge relatif des pneus,Composé,Deux composés utilisés,Voiture proche devant,Voiture proche derrière,Pilote",-1.031753420829773,-1.4339727024237325,0.4022192815939596
+4,34,0,"Perte de positions estimée,Deux composés utilisés,Statut SC/VSC,Voiture proche devant,Undercut défendable,Pilote",-1.077384352684021,-1.3871375819579457,0.3097532292739247
+4,4,0,"Avancement course,Perte de positions estimée,Voiture proche derrière",-1.2017391920089722,-1.3554662366708115,0.15372704466183928
+4,28,0,"Avancement course,Position relative,Deux composés utilisés,Voiture proche devant,Voiture proche derrière,Undercut défendable,Pilote",-1.317158579826355,-2.1261643792192144,0.8090057993928594
+4,11,0,"Avancement course,Position relative,Âge relatif des pneus,Statut SC/VSC,Voiture proche derrière,Undercut défendable,Pilote",-0.14331459999084473,-0.17178330545624138,0.02846870546539665
+4,37,0,Deux composés utilisés,-0.8594363331794739,-0.8870175624709759,0.027581229291501974
+4,41,0,"Avancement course,Perte de positions estimée,Âge relatif des pneus,Composé,Deux composés utilisés,Statut SC/VSC,Voiture proche devant,Voiture proche derrière,Pilote",-3.179800271987915,-3.285511300074203,0.10571102808628785
+4,9,0,"Avancement course,Deux composés utilisés,Pilote",-0.23660573363304138,-0.14837927184999,0.08822646178305138
+5,43,0,Âge relatif des pneus,-1.968476414680481,-1.9261324214970785,0.04234399318340243
+5,33,0,"Avancement course,Position relative,Perte de positions estimée,Âge relatif des pneus,Composé,Statut SC/VSC,Voiture proche devant,Undercut défendable",-2.56469988822937,-2.3125599532077707,0.25213993502159937
+5,27,0,"Avancement course,Perte de positions estimée,Âge relatif des pneus,Composé,Deux composés utilisés,Statut SC/VSC,Voiture proche devant,Voiture proche derrière,Undercut défendable,Pilote",-0.19264468550682068,-0.11561935084561492,0.07702533466120576
+5,28,0,"Perte de positions estimée,Âge relatif des pneus,Composé,Deux composés utilisés,Statut SC/VSC,Voiture proche devant,Voiture proche derrière,Undercut défendable",0.762886106967926,1.0068691236277423,0.24398301665981625
+5,20,0,"Avancement course,Deux composés utilisés,Undercut défendable",0.2745632529258728,0.03959223683923488,0.23497101608663792
+5,4,0,"Avancement course,Perte de positions estimée,Deux composés utilisés,Statut SC/VSC,Voiture proche devant,Undercut défendable,Pilote",-1.4955641031265259,-1.6551236182451243,0.15955951511859845
+5,29,1,"Avancement course,Position relative,Perte de positions estimée,Âge relatif des pneus,Voiture proche devant,Voiture proche derrière,Undercut défendable",-0.4881582260131836,-0.48815786838531494,3.5762786865234375e-07
+5,22,0,"Position relative,Âge relatif des pneus,Deux composés utilisés,Statut SC/VSC,Voiture proche devant,Voiture proche derrière,Pilote",-0.23060017824172974,-0.17874224508802064,0.051857933153709096
+5,2,0,"Perte de positions estimée,Statut SC/VSC,Voiture proche derrière,Undercut défendable",-1.9313827753067017,-1.8358360360066097,0.09554673930009194
+5,38,0,"Avancement course,Position relative,Perte de positions estimée,Composé,Deux composés utilisés,Statut SC/VSC,Voiture proche devant,Voiture proche derrière,Undercut défendable,Pilote",-3.954833507537842,-3.6983919609692832,0.25644154656855855
+6,2,0,"Avancement course,Position relative,Âge relatif des pneus,Composé,Deux composés utilisés,Statut SC/VSC,Voiture proche derrière,Undercut défendable",-0.9374213814735413,-1.1813217669725427,0.2439003854990014
+6,10,0,"Perte de positions estimée,Undercut défendable",-0.7011280059814453,-0.6801067187140385,0.02102128726740682
+6,13,0,"Voiture proche derrière,Pilote",-0.0810641422867775,-0.08106421679258347,7.450580596923828e-08
+6,34,0,"Position relative,Voiture proche derrière,Pilote",-1.5368837118148804,-1.701164453228315,0.16428074141343463
+6,38,0,"Perte de positions estimée,Statut SC/VSC,Pilote",-0.6352012753486633,-1.0108286323646705,0.37562735701600714
+6,9,0,Voiture proche devant,-0.25958847999572754,-0.2595883309841156,1.4901161193847656e-07
+6,35,0,"Avancement course,Perte de positions estimée,Âge relatif des pneus,Composé,Deux composés utilisés,Voiture proche devant,Voiture proche derrière",-2.2276968955993652,-2.4155504706005257,0.1878535750011605
+6,25,0,"Avancement course,Perte de positions estimée,Âge relatif des pneus,Composé,Voiture proche derrière,Pilote",0.05302020534873009,0.0530201755464077,2.9802322387695312e-08
+6,42,0,Deux composés utilisés,-0.8817063570022583,-0.8790244365731876,0.002681920429070672
+6,30,0,"Avancement course,Position relative,Perte de positions estimée,Âge relatif des pneus,Deux composés utilisés,Statut SC/VSC,Voiture proche devant,Voiture proche derrière,Undercut défendable,Pilote",-6.128035545349121,-2.859065672666544,3.268969872682577
+7,14,0,"Avancement course,Position relative,Perte de positions estimée,Voiture proche devant,Voiture proche derrière",-0.40726029872894287,-0.4296704807008306,0.02241018197188771
+7,2,0,"Position relative,Âge relatif des pneus,Composé,Deux composés utilisés,Voiture proche devant,Pilote",-1.3271580934524536,-0.9515725399766648,0.3755855534757888
+7,37,0,"Perte de positions estimée,Voiture proche devant,Undercut défendable",-1.824579119682312,-1.647492929548025,0.17708619013428706
+7,26,0,"Perte de positions estimée,Âge relatif des pneus,Composé,Deux composés utilisés,Statut SC/VSC,Voiture proche devant",0.34733566641807556,0.11017817941804658,0.23715748700002898
+7,33,0,"Avancement course,Position relative,Perte de positions estimée,Composé,Statut SC/VSC,Undercut défendable",-5.474406719207764,-2.6529527273206472,2.8214539918871164
+7,22,0,Position relative,-0.33012640476226807,-0.39743539194266003,0.06730898718039197
+7,34,0,"Position relative,Perte de positions estimée,Âge relatif des pneus,Composé,Deux composés utilisés,Statut SC/VSC,Voiture proche devant,Voiture proche derrière,Undercut défendable,Pilote",0.6681581139564514,0.598740095166225,0.06941801879022647
+7,39,0,Undercut défendable,-2.0139710903167725,-2.0139710903167725,0.0
+7,19,0,"Avancement course,Perte de positions estimée",-0.5821937918663025,-0.8823830768465992,0.30018928498029673
+7,15,0,"Position relative,Deux composés utilisés,Statut SC/VSC,Pilote",0.010846182703971863,-0.08939836105952664,0.1002445437634985
+8,19,0,"Avancement course,Position relative,Perte de positions estimée,Âge relatif des pneus,Composé,Deux composés utilisés,Statut SC/VSC,Voiture proche devant,Voiture proche derrière,Undercut défendable",-1.653095006942749,-1.6530953645706177,3.5762786865234375e-07
+8,2,0,"Avancement course,Statut SC/VSC,Voiture proche derrière",-0.7649943232536316,-0.7998997529347743,0.03490542968114274
+8,32,0,"Position relative,Voiture proche devant,Voiture proche derrière",-1.8004248142242432,-2.013832697006209,0.21340788278196587
+8,40,0,"Âge relatif des pneus,Composé,Deux composés utilisés,Statut SC/VSC,Voiture proche devant",-2.399693489074707,-0.3886664126600541,2.0110270764146527
+8,22,0,"Avancement course,Position relative,Perte de positions estimée,Âge relatif des pneus,Deux composés utilisés,Statut SC/VSC,Voiture proche derrière,Pilote",0.4327256977558136,0.1590307572235664,0.2736949405322472
+8,17,0,"Perte de positions estimée,Composé,Voiture proche derrière",-0.3450511395931244,-0.4707828561464946,0.12573171655337023
+8,18,0,"Avancement course,Position relative,Perte de positions estimée,Âge relatif des pneus,Composé,Deux composés utilisés,Statut SC/VSC,Voiture proche devant,Voiture proche derrière,Pilote",-1.3732985258102417,-1.3732976913452148,8.344650268554688e-07
+8,38,0,"Position relative,Âge relatif des pneus,Composé,Voiture proche derrière,Pilote",-2.6824731826782227,-0.6866342414170501,1.9958389412611726
+8,10,0,"Avancement course,Âge relatif des pneus,Composé,Voiture proche derrière",-0.40572822093963623,-0.43658460428317386,0.03085638334353763
+8,29,0,"Avancement course,Position relative,Perte de positions estimée,Deux composés utilisés,Voiture proche devant,Voiture proche derrière,Undercut défendable,Pilote",-7.682913303375244,-4.627736665734223,3.055176637641021
+9,17,0,"Avancement course,Position relative,Perte de positions estimée,Âge relatif des pneus,Deux composés utilisés,Statut SC/VSC,Voiture proche devant,Voiture proche derrière,Undercut défendable,Pilote",-0.2245602309703827,-0.22456067800521853,4.4703483584318526e-07
+9,25,0,"Position relative,Perte de positions estimée,Voiture proche devant,Voiture proche derrière,Pilote",0.45329543948173523,0.6037024706602097,0.15040703117847443
+9,14,0,"Âge relatif des pneus,Voiture proche derrière",-0.1941831409931183,-0.19493924640119073,0.0007561054080724439
+9,2,0,Âge relatif des pneus,-0.7998456358909607,-0.9419089476267495,0.1420633117357888
+9,38,0,"Avancement course,Âge relatif des pneus,Deux composés utilisés,Voiture proche devant,Voiture proche derrière",-8.104673385620117,-4.803176346917944,3.3014970387021734
+9,11,0,"Âge relatif des pneus,Voiture proche devant,Pilote",-0.6920605897903442,-0.6303199000656603,0.06174068972468394
+9,10,0,"Perte de positions estimée,Voiture proche devant",-0.3058539032936096,-0.3749336821958424,0.06907977890223277
+9,19,0,"Avancement course,Position relative,Perte de positions estimée,Composé,Statut SC/VSC,Voiture proche derrière,Pilote",0.09763985127210617,0.1132660310715437,0.015626179799437534
+9,4,0,"Position relative,Âge relatif des pneus,Deux composés utilisés,Statut SC/VSC,Voiture proche devant,Voiture proche derrière,Undercut défendable",-1.3121250867843628,-1.1331645915905635,0.1789604951937993
+9,34,0,"Composé,Statut SC/VSC,Voiture proche devant,Voiture proche derrière,Pilote",-2.8405818939208984,-0.9034310396672001,1.9371508542536984
+10,6,0,"Avancement course,Position relative,Perte de positions estimée,Âge relatif des pneus,Deux composés utilisés,Voiture proche devant,Voiture proche derrière,Undercut défendable,Pilote",-0.624649167060852,-0.2822807953914719,0.34236837166938017
+10,26,0,"Undercut défendable,Pilote",-0.17977911233901978,-0.17977887392044067,2.384185791015625e-07
+10,27,0,"Position relative,Perte de positions estimée,Deux composés utilisés,Undercut défendable",0.34295615553855896,0.5723991766572,0.229443021118641
+10,22,0,Deux composés utilisés,-0.19416213035583496,-0.19416236877441406,2.384185791015625e-07
+10,19,0,"Avancement course,Âge relatif des pneus,Composé,Deux composés utilisés,Statut SC/VSC,Voiture proche derrière,Undercut défendable,Pilote",-0.15760624408721924,-0.2676201835274695,0.11001393944025029
+10,31,0,"Avancement course,Position relative,Perte de positions estimée,Âge relatif des pneus,Composé,Deux composés utilisés,Statut SC/VSC,Voiture proche devant,Voiture proche derrière",-2.178638458251953,-2.178637981414795,4.76837158203125e-07
+10,37,0,"Avancement course,Position relative,Âge relatif des pneus,Composé,Deux composés utilisés,Voiture proche devant,Voiture proche derrière,Undercut défendable",-3.610975742340088,-4.131222771675814,0.5202470293357262
+10,21,0,"Avancement course,Position relative,Perte de positions estimée,Deux composés utilisés,Voiture proche devant,Voiture proche derrière,Pilote",-0.14431026577949524,-0.1515851225703955,0.007274856790900258
+10,17,0,"Avancement course,Position relative,Perte de positions estimée,Âge relatif des pneus,Deux composés utilisés,Statut SC/VSC,Voiture proche devant,Voiture proche derrière,Undercut défendable,Pilote",0.018874280154705048,0.0188741534948349,1.2665987014770508e-07
+10,35,0,"Position relative,Composé,Deux composés utilisés",-2.300417423248291,-0.5996990597673812,1.7007183634809098

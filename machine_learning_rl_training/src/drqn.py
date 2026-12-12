@@ -5,77 +5,17 @@ from copy import deepcopy
 import numpy as np
 import torch
 from torch import nn
+from machine_learning.src.recurrent_q_network import (
+    RecurrentQNetwork,
+    load_recurrent_q_network as load_recurrent_q_network,
+    save_recurrent_q_network as save_recurrent_q_network,
+)
 from machine_learning_rl_training.src.EpisodeReplayBuffer import EpisodeReplayBuffer
 
 
-class RecurrentQNetwork(nn.Module):
-    """Recurrent Q-network matching QNetwork's MLP layers followed by an LSTM head."""
-
-    def __init__(self, observation_size, no_actions, hidden_sizes=(64, 64), lstm_hidden_size=None):
-        super().__init__()
-        self.no_actions = no_actions
-        self.observation_size = observation_size
-        self.hidden_sizes = tuple(hidden_sizes)
-        fc_layers = []
-        size = observation_size
-        for hidden in self.hidden_sizes:
-            layer = nn.Linear(size, hidden)
-            nn.init.kaiming_normal_(layer.weight, nonlinearity='relu')
-            nn.init.zeros_(layer.bias)
-            fc_layers.extend([layer, nn.ReLU()])
-            size = hidden
-        self.fc = nn.Sequential(*fc_layers)
-        self.lstm_hidden_size = size if lstm_hidden_size is None else lstm_hidden_size
-        self.lstm = nn.LSTM(size, self.lstm_hidden_size, batch_first=True)
-        self.output = nn.Linear(self.lstm_hidden_size, no_actions)
-        nn.init.uniform_(self.output.weight, -0.03, 0.03)
-        nn.init.constant_(self.output.bias, -0.2)
-
-    def forward(self, observations, hidden=None):
-        ndim = observations.ndim
-        if ndim == 1:
-            observations = observations.unsqueeze(0).unsqueeze(0)
-        elif ndim == 2:
-            observations = observations.unsqueeze(1)
-        features = self.fc(observations)
-        lstm_out, next_hidden = self.lstm(features, hidden)
-        q_values = self.output(lstm_out)
-        if ndim == 1:
-            q_values = q_values.squeeze(0).squeeze(0)
-        elif ndim == 2:
-            q_values = q_values.squeeze(1)
-        return q_values, next_hidden
-
-
-def save_recurrent_q_network(network, path):
-    """Save a RecurrentQNetwork checkpoint with architecture metadata."""
-    torch.save(
-        dict(
-            observation_size=network.observation_size,
-            no_actions=network.no_actions,
-            hidden_sizes=network.hidden_sizes,
-            lstm_hidden_size=network.lstm_hidden_size,
-            state_dict=network.state_dict(),
-        ),
-        path,
-    )
-
-
-def load_recurrent_q_network(path):
-    """Load a RecurrentQNetwork checkpoint in evaluation mode."""
-    checkpoint = torch.load(path, map_location='cpu', weights_only=True)
-    network = RecurrentQNetwork(
-        checkpoint['observation_size'],
-        checkpoint['no_actions'],
-        checkpoint['hidden_sizes'],
-        checkpoint.get('lstm_hidden_size'),
-    )
-    network.load_state_dict(checkpoint['state_dict'])
-    return network.eval()
-
-
 class DRQN:
-    def update_network(self, network, target, optimizer, replay, batch_size, n_step_update=1, sequence_length=None):
+    def update_network(self, network, target, optimizer, replay, batch_size, n_step_update=1, sequence_length=None,
+                       *, double_drqn=False, loss_fn='mse'):
         observations, actions, rewards, discounts, next_observations, mask = replay.sample(
             batch_size, sequence_length=sequence_length
         )
@@ -83,22 +23,38 @@ class DRQN:
             target_obs = torch.cat([observations[:, :n_step_update], next_observations], dim=1)
             target_q, _ = target(target_obs)
             next_q = target_q[:, -observations.shape[1]:]
-            expected = rewards + discounts * next_q.max(dim=-1).values
+            if double_drqn:
+                online_q, _ = network(target_obs)
+                next_actions = online_q[:, -observations.shape[1]:].argmax(dim=-1, keepdim=True)
+                next_values = next_q.gather(-1, next_actions).squeeze(-1)
+            else:
+                next_values = next_q.max(dim=-1).values
+            expected = rewards + discounts * next_values
         q_values, _ = network(observations)
         predicted = q_values.gather(-1, actions.unsqueeze(-1)).squeeze(-1)
-        loss = (((predicted - expected) ** 2) * mask).sum() / mask.sum()
+        if loss_fn == 'huber':
+            step_losses = nn.functional.smooth_l1_loss(predicted, expected, reduction='none')
+        else:
+            step_losses = (predicted - expected).square()
+        loss = (step_losses * mask).sum() / mask.sum()
         optimizer.zero_grad()
         loss.backward()
         nn.utils.clip_grad_norm_(network.parameters(), 10.0)
         optimizer.step()
         return loss.item()
 
-    def choose_actions(self, network, observations, hidden=None, temperature=None):
+    def choose_actions(self, network, observations, hidden=None, temperature=None, *, epsilon=None):
         with torch.inference_mode():
             q_values, next_hidden = network(torch.as_tensor(observations, dtype=torch.float32), hidden)
-            if temperature is None:
-                return q_values.argmax(dim=-1).numpy(), next_hidden
-            return torch.distributions.Categorical(logits=q_values / temperature).sample().numpy(), next_hidden
+            if temperature is not None:
+                actions = torch.distributions.Categorical(logits=q_values / temperature).sample()
+            else:
+                actions = q_values.argmax(dim=-1)
+                if epsilon is not None:
+                    explore = torch.rand(actions.shape, device=q_values.device) < epsilon
+                    random_actions = torch.randint(q_values.shape[-1], actions.shape, device=q_values.device)
+                    actions = torch.where(explore, random_actions, actions)
+            return actions.numpy(), next_hidden
 
     def compute_average_return(self, env, network, num_episodes):
         returns = []
@@ -116,9 +72,17 @@ class DRQN:
     def train(self, train_env, eval_env, num_iterations, replay_buffer_max_length, initial_collect_steps,
               collect_steps_per_iteration, fc_layer_params, batch_size, learning_rate, gamma,
               n_step_update, target_update_period, eval_interval, num_eval_episodes, log_interval,
-              sequence_length=None, lstm_hidden_size=None):
+              sequence_length=None, lstm_hidden_size=None, boltzmann_exploration=True,
+              epsilon_start=None, epsilon_end=0.05, double_drqn=False, loss_fn='mse'):
+        if loss_fn not in ('mse', 'huber'):
+            raise ValueError('Loss must be mse or huber.')
         if n_step_update < 1 or target_update_period < 1:
             raise ValueError('n_step_update and target_update_period must be positive.')
+        if epsilon_start is not None:
+            if boltzmann_exploration:
+                raise ValueError('Select either Boltzmann or epsilon-greedy exploration.')
+            if not 0 <= epsilon_end <= epsilon_start <= 1:
+                raise ValueError('Epsilon must satisfy 0 <= epsilon_end <= epsilon_start <= 1.')
         step = train_env.reset()
         observation_size = step.observation.shape[-1]
         no_actions = int(train_env.action_spec().maximum) + 1
@@ -131,7 +95,7 @@ class DRQN:
         episode_buffers = [[] for _ in range(no_drivers)]
         hidden = None
 
-        def collect(random_actions=False, temperature=1.0):
+        def collect(random_actions=False, **exploration_options):
             nonlocal step, hidden
             if np.any(step.is_last()):
                 step = train_env.reset()
@@ -140,7 +104,7 @@ class DRQN:
             if random_actions:
                 actions = np.random.randint(no_actions, size=no_drivers)
             else:
-                actions, hidden = self.choose_actions(network, observations, hidden, temperature)
+                actions, hidden = self.choose_actions(network, observations, hidden, **exploration_options)
             following = train_env.step(int(actions[0]) if no_drivers == 1 else actions)
             next_observations = np.atleast_2d(following.observation)
             rewards = np.atleast_1d(following.reward)
@@ -176,12 +140,17 @@ class DRQN:
         losses = []
         print('INFO: Initial average return: %.3f' % eval_returns[0])
         for iteration in range(1, num_iterations + 1):
-            temperature = 1.0 - 0.99 * (iteration - 1) / num_iterations
+            exploration_options = {}
+            if boltzmann_exploration:
+                exploration_options['temperature'] = 1.0 - 0.99 * (iteration - 1) / num_iterations
+            elif epsilon_start is not None:
+                progress = (iteration - 1) / max(num_iterations - 1, 1)
+                exploration_options['epsilon'] = (1 - progress) * epsilon_start + progress * epsilon_end
             for _ in range(collect_steps_per_iteration):
-                collect(temperature=temperature)
+                collect(**exploration_options)
             loss = self.update_network(
                 network, target, optimizer, replay, batch_size,
-                n_step_update=n_step_update, sequence_length=sequence_length
+                n_step_update=n_step_update, sequence_length=sequence_length, double_drqn=double_drqn, loss_fn=loss_fn
             )
             losses.append(loss)
             if iteration % target_update_period == 0:

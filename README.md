@@ -191,55 +191,26 @@ title = {Virtual Strategy Engineer: Using Artificial Neural Networks for Making 
 journal = {Applied Sciences}}
 ```
 
-# Explain a DRQN decision with TimeSHAP
+# Explain a saved DRQN policy
 
-This separate script loads an existing DRQN checkpoint; it does not train or modify the agent.
-In WSL, from the project directory:
-
-```bash
-source venv_pytorch/bin/activate
-python -m pip install -r requirements-explain.txt
-python main_explain_drqn_timeshap.py --race Spa_2019 --driver HAM --lap 20
-```
-
-The default model and its paired preprocessor are read from `machine_learning_rl_training/output`:
-`nn_reinforcement_drqn_Spa_2019.pt` and `preprocessor_reinforcement_drqn_Spa_2019.pkl`.
-Use `--model` and `--preprocessor` for other checkpoint locations. Use matching files from the same training run.
-The current implementation explains single-agent decisions against the supervised VSE.
-
-By default, the script explains the **Q-value of the action selected at the requested lap**, before executing it.
-`--action 1` can instead explain a fixed alternative action (0 means staying out; the other actions select compounds).
-The explanation uses the full observation history from the beginning of that race, rebuilding the LSTM memory for
-every perturbed sequence. It decodes the seven categorical variables before perturbation and re-encodes them before
-inference, keeping each one-hot category intact. Four numerical features remain normalized as during training.
-
-The reference is one synthetic observation: numerical medians and categorical modes from prefixes of three other
-seeded races of the same driver, up to the requested lap. TimeSHAP repeats this reference across the history.
-`--background-races`, `--seed` and `--samples` configure the reference runs, reproducibility and sampling budget.
-The default budget is 512 per explanation; increase it and compare seeds to assess sampling stability.
-There is no temporal pruning. A short smoke check is:
+From the repository root, activate the project environment and run:
 
 ```bash
-python main_explain_drqn_timeshap.py --lap 5 --samples 64 --background-races 1
-python -m unittest discover -s tests -p 'test_timeshap_explanation.py' -v
+python -m pip install -r requirements.txt
+python -m explainability.run --race Spa_2019 --driver HAM --lap 10
 ```
 
-Results are saved under `machine_learning_rl_training/output/timeshap/<race>_<driver>_lap...`:
+The independent `explainability` package reads the DRQN checkpoint and its paired preprocessor
+from `machine_learning_rl_training/output`. Use `--model` and `--preprocessor` for another pair.
+TimeSHAP explains the greedy action's Q-value. VIPER trains a surrogate decision tree on
+oracle-labelled trajectories, and the counterfactual search checks each proposed alternative
+against both the tree and the recurrent oracle.
 
-- `timeshap.png`: contributions by variable over the full history, and by actual lap number.
-- `features.csv` and `events.csv`: the underlying TimeSHAP contributions.
-- `observations.csv` and `reference.csv`: decoded observations and the reference (category codes are in the summary).
-- `trajectory.npz`: original encoded observations, lap numbers and Q-values, for inspection/replay of network inputs.
-- `summary.json`: action names, selected/explained action, Q-values, seeds, model hashes, library versions and
-  additivity residuals. The sum of either attribution breakdown should reconstruct Q(history) minus Q(reference).
-
-Positive contributions increase the **fixed explained action's Q-value relative to this reference**; negative ones
-decrease it. Feature contributions cover all observed laps, not just the current lap. They do not prove that the
-action is optimal, that a feature caused an outcome, or that its importance relative to other actions is the same.
-Perturbed sequences can be physically unrealistic even with valid category encoding. These are local explanations,
-not global performance measurements or counterfactual strategies. Re-running the same configuration overwrites its
-output directory; use `--output` to keep separate experiments.
-TimeSHAP implementation: https://github.com/feedzai/timeshap
+Each run writes a new folder under `Results/explainability`. Start with `decision.txt`,
+`explanations.png` and `summary.json`. The CSV files contain local attributions, held-out
+evaluations and the VIPER learning curve. The saved tree is available in text and pickle formats.
+Run `python -m explainability.run --help` for sampling budgets and evaluation settings.
+The [French guide](rapport/Guide_Explicabilite_DRQN.pdf) walks through the algorithms and the Spa example.
 
 # Related open-source repositories
 * Time-discrete race simulator: https://github.com/heilmeiera/time-discrete-race-simulator

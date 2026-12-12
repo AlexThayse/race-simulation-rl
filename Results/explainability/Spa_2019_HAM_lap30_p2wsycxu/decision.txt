@@ -1,0 +1,16 @@
+Décision du DRQN : Rester
+Décision de l’arbre : Rester
+
+Chemin suivi dans l’arbre
+Âge relatif des pneus <= 29.1074 (tours de dégradation) (observé : 1.0000 (tours de dégradation))
+Position relative <= 17.5000 (rang) (observé : 6.0000 (rang))
+Âge relatif des pneus <= 27.1339 (tours de dégradation) (observé : 1.0000 (tours de dégradation))
+Âge relatif des pneus <= 26.0003 (tours de dégradation) (observé : 1.0000 (tours de dégradation))
+Statut SC/VSC parmi vert, VSC récente, VSC prolongée, SC récente (observé : vert)
+
+Alternative de l’arbre : A3
+Âge relatif des pneus : 1.0000 (tours de dégradation) → 26.0003 (tours de dégradation)
+Distance : 0.56819. DRQN sur le dernier état modifié : Rester.
+
+Alternative de l’arbre : A4
+Aucune feuille admissible pour cette action.

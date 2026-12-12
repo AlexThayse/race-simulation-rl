@@ -1,3 +1,0 @@
-# Optional dependencies for main_explain_drqn_timeshap.py.
--r requirements.txt
-timeshap==1.0.5

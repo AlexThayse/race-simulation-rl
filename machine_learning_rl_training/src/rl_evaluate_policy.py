@@ -14,6 +14,9 @@ Engineer (VSE) within the race simulation to make reasonable strategy decisions.
 main_train_rl_agent_dqn.py.
 """
 
+import random
+from pathlib import Path
+
 from machine_learning_rl_training.src.rl_environment_single_agent import RaceSimulation
 import helper_funcs.src.progressbar
 import numpy as np
@@ -22,7 +25,7 @@ from scipy.stats import gaussian_kde
 from machine_learning.src.model_inference import ModelInterpreter
 
 
-def _plot_smooth_density(ax, values, x_bounds=None, color="tab:blue"):
+def _plot_smooth_density(ax, values, x_bounds=None, color="tab:blue", label=None):
     """Plot a smooth Gaussian KDE curve with a translucent fill under the curve."""
     data = np.asarray(values, dtype=float)
     if data.size == 0:
@@ -31,7 +34,7 @@ def _plot_smooth_density(ax, values, x_bounds=None, color="tab:blue"):
     data_min = float(np.min(data))
     data_max = float(np.max(data))
     if np.isclose(data_min, data_max):
-        ax.axvline(data_min, color=color, linewidth=1.8)
+        ax.axvline(data_min, color=color, linewidth=1.8, label=label)
         if x_bounds is not None:
             ax.set_xlim(*x_bounds)
         ax.set_ylim(bottom=0.0)
@@ -46,25 +49,13 @@ def _plot_smooth_density(ax, values, x_bounds=None, color="tab:blue"):
     x_grid = np.linspace(x_low, x_high, 400)
     density = gaussian_kde(data)(x_grid)
 
-    ax.plot(x_grid, density, color=color, linewidth=1.5)
+    ax.plot(x_grid, density, color=color, linewidth=1.5, label=label)
     ax.fill_between(x_grid, density, color=color, alpha=0.25)
     ax.set_xlim(x_low, x_high)
     ax.set_ylim(bottom=0.0)
 
 
-def print_returns_positions(py_env: RaceSimulation,
-                            num_races: int,
-                            model_path: str,
-                            vse_others: str = None,
-                            recurrent: bool = False,
-                            plot_path: str = "postproc_results.png"):
-    """
-    Calculate returns and final positions with a PyTorch or TFLite q-network over num_races episodes
-    and distinguishes the returns and positions of races with FCY phases and races without FCY phases.
-
-    vse_others: set VSE type of other drivers -> "supervised" or "reinforcement" or "basestrategy" or "realstrategy"
-    """
-
+def evaluate_races(py_env, num_races, model_path, vse_others=None, recurrent=False, seed=None):
     if vse_others is not None:
         py_env.vse_type = vse_others
     else:
@@ -73,7 +64,7 @@ def print_returns_positions(py_env: RaceSimulation,
     # initialize q-network
     if recurrent:
         import torch
-        from machine_learning_rl_training.src.drqn import load_recurrent_q_network
+        from machine_learning.src.recurrent_q_network import load_recurrent_q_network
         recurrent_net = load_recurrent_q_network(model_path)
     else:
         q_net_lite = {"interpreter": ModelInterpreter(model_path=model_path)}
@@ -94,6 +85,9 @@ def print_returns_positions(py_env: RaceSimulation,
     all_race_times = []
 
     for i in range(num_races):
+        if seed is not None:
+            random.seed(seed + i)
+            np.random.seed(seed + i)
         time_step = py_env.reset()
         episode_return = 0.0
         hidden = None
@@ -148,6 +142,25 @@ def print_returns_positions(py_env: RaceSimulation,
              len(fcy_returns),
              len(nofcy_returns)))
 
+    return all_returns, all_positions, all_race_times
+
+
+def print_returns_positions(py_env: RaceSimulation,
+                            num_races: int,
+                            model_path: str,
+                            vse_others: str = None,
+                            recurrent: bool = False,
+                            plot_path: str | Path | None = None):
+    """
+    Calculate returns and final positions with a PyTorch or TFLite q-network over num_races episodes
+    and distinguishes the returns and positions of races with FCY phases and races without FCY phases.
+
+    vse_others: set VSE type of other drivers -> "supervised" or "reinforcement" or "basestrategy" or "realstrategy"
+    plot_path: optional output path, defaults to the DQN or DRQN plot in the project's Results directory
+    """
+
+    all_returns, all_positions, all_race_times = evaluate_races(
+        py_env, num_races, model_path, vse_others, recurrent)
     fig, axes = plt.subplots(1, 3, figsize=(15, 4))
 
     _plot_smooth_density(axes[0], all_returns)
@@ -168,5 +181,10 @@ def print_returns_positions(py_env: RaceSimulation,
     axes[2].set_ylabel("Density")
 
     fig.tight_layout()
+    if plot_path is None:
+        results_dir = Path(__file__).resolve().parents[2] / "Results"
+        results_dir.mkdir(exist_ok=True)
+        filename = "postproc_results_drqn.png" if recurrent else "postproc_results_dqn.png"
+        plot_path = results_dir / filename
     fig.savefig(plot_path, dpi=150)
     plt.close(fig)

@@ -1,0 +1,49 @@
+|--- Âge relatif des pneus <= 0.661531
+|   |--- Position relative <= 0.868421
+|   |   |--- Âge relatif des pneus <= 0.616680
+|   |   |   |--- Âge relatif des pneus <= 0.590915
+|   |   |   |   |--- Statut SC/VSC <= 3.500000
+|   |   |   |   |   |--- class: 0
+|   |   |   |   |--- Statut SC/VSC >  3.500000
+|   |   |   |   |   |--- class: 0
+|   |   |   |--- Âge relatif des pneus >  0.590915
+|   |   |   |   |--- Avancement course <= 0.636364
+|   |   |   |   |   |--- class: 0
+|   |   |   |   |--- Avancement course >  0.636364
+|   |   |   |   |   |--- class: 1
+|   |   |--- Âge relatif des pneus >  0.616680
+|   |   |   |--- Voiture proche derrière <= 0.500000
+|   |   |   |   |--- Âge relatif des pneus <= 0.626571
+|   |   |   |   |   |--- class: 1
+|   |   |   |   |--- Âge relatif des pneus >  0.626571
+|   |   |   |   |   |--- class: 0
+|   |   |   |--- Voiture proche derrière >  0.500000
+|   |   |   |   |--- Perte de positions estimée <= 0.657895
+|   |   |   |   |   |--- class: 1
+|   |   |   |   |--- Perte de positions estimée >  0.657895
+|   |   |   |   |   |--- class: 0
+|   |--- Position relative >  0.868421
+|   |   |--- Avancement course <= 0.715909
+|   |   |   |--- class: 0
+|   |   |--- Avancement course >  0.715909
+|   |   |   |--- Statut SC/VSC <= 2.000000
+|   |   |   |   |--- class: 1
+|   |   |   |--- Statut SC/VSC >  2.000000
+|   |   |   |   |--- class: 0
+|--- Âge relatif des pneus >  0.661531
+|   |--- Perte de positions estimée <= 0.078947
+|   |   |--- Âge relatif des pneus <= 0.693182
+|   |   |   |--- class: 0
+|   |   |--- Âge relatif des pneus >  0.693182
+|   |   |   |--- class: 1
+|   |--- Perte de positions estimée >  0.078947
+|   |   |--- Perte de positions estimée <= 0.763158
+|   |   |   |--- Avancement course <= 0.647727
+|   |   |   |   |--- Position relative <= 0.131579
+|   |   |   |   |   |--- class: 0
+|   |   |   |   |--- Position relative >  0.131579
+|   |   |   |   |   |--- class: 1
+|   |   |   |--- Avancement course >  0.647727
+|   |   |   |   |--- class: 1
+|   |   |--- Perte de positions estimée >  0.763158
+|   |   |   |--- class: 0
